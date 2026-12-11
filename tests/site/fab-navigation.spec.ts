@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 /**
  * FAB 悬浮导航体系测试：
  * - 桌面端 (>= 1024px)：悬浮 TOC 隐藏 (lg:hidden)，返回顶部滚动后显示
- * - 移动端 (< 768px)：悬浮 TOC 显示，点击展开 M3 目录卡片，ESC 键退出，点击标题平滑跳转并关闭
+ * - 移动端 (< 768px)：从顶栏打开文章工具，支持目录、Esc 关闭和标题跳转
  * - 平板端 (768px ~ 1023px)：悬浮 TOC 正常显示
  * - 零额外负担：评论系统未启用时，页面中不输出评论 FAB 按钮 (#fab-comment-btn)
  */
@@ -38,12 +38,16 @@ test.describe("FAB Navigation System", () => {
 		expect(scrollY).toBeLessThanOrEqual(50);
 	});
 
-	test("Mobile: Floating TOC is visible, opens modal, supports ESC and heading jumps", async ({
+	test("手机文章工具默认收起，目录支持 Esc 关闭和标题跳转", async ({
 		page,
 	}) => {
 		await page.setViewportSize({ width: 375, height: 667 });
 		await page.goto("/posts/guide/", { waitUntil: "networkidle" });
 
+		const controls = page.locator("#floating-controls");
+		const tools = page.locator("#article-tools-switch");
+		await expect(controls).toBeHidden();
+		await tools.click();
 		const tocBtn = page.locator("#fab-toc-btn");
 		await expect(tocBtn).toBeVisible();
 		const homeBtn = page.locator("#fab-home-btn");
@@ -68,6 +72,7 @@ test.describe("FAB Navigation System", () => {
 
 		// 点击后自动收起
 		await expect(panel).not.toHaveClass(/is-open/);
+		await expect(controls).toBeHidden();
 		await expect(page).toHaveURL(/#1-creating-a-new-post/);
 	});
 
@@ -169,19 +174,21 @@ test.describe("FAB Navigation System", () => {
 		await expect(tocBtn).toBeVisible();
 	});
 
-	test("Mobile: Floating TOC follows Swup article navigation", async ({
-		page,
-	}) => {
+	test("手机文章工具在 Swup 切换文章后收起并更新目录", async ({ page }) => {
 		await page.setViewportSize({ width: 375, height: 667 });
 		await page.goto("/posts/guide/", { waitUntil: "networkidle" });
 		await page.waitForFunction(() => Boolean(window.swup?.hooks));
 
+		const controls = page.locator("#floating-controls");
+		await page.locator("#article-tools-switch").click();
+		await expect(controls).toBeVisible();
 		await page.evaluate(() => window.swup?.navigate("/posts/expressive-code/"));
 		await page.waitForURL("**/posts/expressive-code/");
 		await expect(page.locator("#swup-container")).toHaveAttribute(
 			"data-current-page",
 			"post",
 		);
+		await expect(controls).toBeHidden();
 		await expect(page.locator("#floating-toc-tree a").first()).toHaveAttribute(
 			"href",
 			"#expressive-code",

@@ -86,9 +86,10 @@ class FabController {
 		};
 
 		window.addEventListener("scroll", handleScroll, { passive: true });
-		this.mobileViewport.addEventListener("change", () =>
-			this.resetMobileVisibility(),
-		);
+		this.mobileViewport.addEventListener("change", () => {
+			this.closeActionsMenu();
+			this.resetMobileVisibility();
+		});
 		handleScroll();
 	}
 
@@ -135,6 +136,7 @@ class FabController {
 	private setMobileControlsHidden(hidden: boolean): void {
 		const controls = document.getElementById("floating-controls");
 		if (!controls) return;
+		if (hidden && controls.matches(":popover-open")) return;
 		if (hidden && controls.contains(document.activeElement)) {
 			(document.activeElement as HTMLElement).blur();
 		}
@@ -152,9 +154,15 @@ class FabController {
 	}
 
 	private bindEvents(): void {
+		const controls = document.getElementById("floating-controls");
 		const tocBtn = document.getElementById("fab-toc-btn");
 		const closeBtn = document.getElementById("floating-toc-close-btn");
 		const panel = document.getElementById("floating-toc-panel");
+
+		controls?.addEventListener("beforetoggle", (event) => {
+			if (event.newState === "open") this.resetMobileVisibility();
+			else if (this.state.tocOpen) this.closeToc();
+		});
 
 		tocBtn?.addEventListener("click", (e) => {
 			e.stopPropagation();
@@ -210,6 +218,7 @@ class FabController {
 				}
 				if (panel?.dataset.tocCloseOnSelect !== "false") {
 					this.closeToc();
+					this.closeActionsMenu();
 				}
 			}
 		});
@@ -255,10 +264,12 @@ class FabController {
 	}
 
 	public scrollToTop(): void {
+		this.closeActionsMenu();
 		window.scrollTo({ top: 0, behavior: "smooth" });
 	}
 
 	public scrollToComment(): void {
+		this.closeActionsMenu();
 		const button = document.getElementById("fab-comment-btn");
 		let target: Element | null = null;
 		const selector = button?.dataset.fabTargetSelector;
@@ -281,12 +292,18 @@ class FabController {
 	}
 
 	public navigateToHome(): void {
+		this.closeActionsMenu();
 		const homeUrl = (document.documentElement.dataset.base || "/") as string;
 		if (window.swup) {
 			window.swup.navigate(homeUrl);
 		} else {
 			window.location.href = homeUrl;
 		}
+	}
+
+	private closeActionsMenu(): void {
+		const controls = document.getElementById("floating-controls");
+		if (controls?.hasAttribute("popover")) controls.hidePopover?.();
 	}
 
 	public syncPageState(): void {
@@ -496,7 +513,10 @@ class FabController {
 		}
 		swup.hooks.on("content:replace", () => this.syncPageState());
 		swup.hooks.on("page:view", () => this.syncPageState());
-		swup.hooks.on("visit:start", () => this.closeToc());
+		swup.hooks.on("visit:start", () => {
+			this.closeToc();
+			this.closeActionsMenu();
+		});
 	}
 }
 

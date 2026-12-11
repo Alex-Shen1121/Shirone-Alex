@@ -228,6 +228,8 @@ test.describe("文章加密交互与解密流", () => {
 		await page.goto("/posts/encrypted-demo/", { waitUntil: "networkidle" });
 
 		// 未解锁前悬浮 TOC 为空态
+		const tools = page.locator("#article-tools-switch");
+		await tools.click();
 		const tocBtn = page.locator("#fab-toc-btn");
 		await expect(tocBtn).toBeVisible();
 		await tocBtn.click();
@@ -247,6 +249,7 @@ test.describe("文章加密交互与解密流", () => {
 		});
 
 		// 解密后悬浮 TOC 同步侧栏标题
+		await tools.click();
 		await tocBtn.click();
 		await expect(panel).toHaveClass(/is-open/);
 		const floatingItem = page
