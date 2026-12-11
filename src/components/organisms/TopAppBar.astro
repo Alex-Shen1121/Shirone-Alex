@@ -6,10 +6,12 @@
  * 菜单按钮点击派发 site-drawer:toggle 事件，由 SiteNavigationDrawer 监听开合。
  */
 import IconButton from "@components/atoms/action/IconButton.svelte";
-import Icon from "@iconify/svelte";
+import Icon from "@components/atoms/display/Icon.svelte";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 import { resolveNavBarLinks, resolvePageKey } from "@utils/nav-utils";
 import { url } from "@utils/url-utils";
-import { siteConfig } from "@/config";
+import { fabConfig, siteConfig } from "@/config";
 import { navBarConfig } from "@/config/navBarConfig";
 import DisplaySettings from "./DisplaySettings.svelte";
 import LightDarkSwitch from "./LightDarkSwitch.svelte";
@@ -85,6 +87,17 @@ function isActive(link: (typeof links)[number]): boolean {
 			})}
 		</nav>
 		<div class="flex-1"></div>
+		{fabConfig.enable && (
+			<button
+				id="article-tools-switch"
+				type="button"
+				popovertarget="floating-controls"
+				aria-label={i18n(I18nKey.more)}
+				class="top-app-bar__article-tools m3-state-layer size-10 shrink-0 items-center justify-center rounded-full"
+			>
+				<Icon icon="material-symbols:more-horiz-rounded" class="text-[1.25rem]" />
+			</button>
+		)}
 		<Search client:only="svelte"></Search>
 		{!siteConfig.themeColor.fixed && (
 			<IconButton id="display-settings-switch" label="Display Settings" class="shrink-0">
@@ -229,6 +242,16 @@ document.addEventListener('swup:content:replace', bindSearchTriggers);
 </script>}
 
 <style>
+	.top-app-bar__article-tools {
+		display: none;
+	}
+
+	@media (max-width: 767.98px) {
+		:global(body:has(#swup-container[data-current-page="post"]):has(#floating-controls > [data-fab-mobile]:not(.hidden, .is-hidden, .is-page-hidden))) .top-app-bar__article-tools {
+			display: inline-flex;
+		}
+	}
+
 	.top-app-bar {
 		background: color-mix(in oklab, var(--surface) 92%, transparent);
 		box-shadow: var(--m3e-elevation-1);

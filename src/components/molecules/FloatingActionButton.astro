@@ -4,7 +4,7 @@
  * 悬浮按钮分子项包装层：负责 SSR 注入设备类、页面过滤属性与平滑过渡。
  */
 import FAB from "@components/atoms/action/FAB.svelte";
-import { resolveDeviceClasses } from "@utils/fab-responsive";
+import { resolveDeviceClasses, supportsMobileFab } from "@utils/fab-responsive";
 import { pagesToAttribute } from "@utils/sidebar-page";
 import type { FabDeviceTarget } from "@/types/fabConfig";
 import type { SidebarPage } from "@/types/sidebarConfig";
@@ -48,6 +48,7 @@ const pagesAttr = pagesToAttribute(pages);
 	id={id}
 	data-fab-item
 	data-fab-slot
+	data-fab-mobile={supportsMobileFab(devices) ? "" : undefined}
 	data-fab-type={type}
 	data-fab-pages={pagesAttr}
 	data-fab-threshold={thresholdRatio}

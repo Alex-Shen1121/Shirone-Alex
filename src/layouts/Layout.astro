@@ -128,6 +128,7 @@ const defaultSchemeStyle = createDefaultSchemeStyle();
 		<style is:inline>@layer properties, theme, base, components, utilities;</style>
 
 		<title>{pageTitle}</title>
+		<meta name="pagefind-title" content={title || siteConfig.title} data-pagefind-meta="title[content]" />
 
 		<meta charset="UTF-8" />
 		<meta name="description" content={description || pageTitle}>

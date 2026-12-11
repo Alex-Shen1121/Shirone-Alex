@@ -1,5 +1,9 @@
 import type { FabDeviceTarget } from "@/types/fabConfig";
 
+export function supportsMobileFab(devices?: FabDeviceTarget[]): boolean {
+	return !devices?.length || devices.length === 3 || devices.includes("mobile");
+}
+
 /**
  * 将配置声明的目标设备数组转换为确定性的 Tailwind CSS 显隐类名。
  * 纯函数，在 Astro SSR 渲染阶段直接计算注入，消除任何首屏 JS 延迟与样式闪烁。

@@ -255,14 +255,13 @@ const jsonLd = {
 			<!-- title -->
 			<div class="relative onload-animation">
 				<div
-					data-pagefind-body data-pagefind-weight="10" data-pagefind-meta="title"
 					class="transition w-full block font-bold mb-3
 					text-3xl md:text-[2.25rem]/[2.75rem]
 					text-[var(--on-surface)]
 					flex items-center gap-3"
 				>
 					<AccentBar size="large" />
-					<h1 class="inline-block">
+					<h1 class="inline-block" data-pagefind-body>
 						{entry.data.title}
 					</h1>
 					<IconButton

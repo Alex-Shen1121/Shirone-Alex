@@ -4,7 +4,7 @@ import FloatingTOCPanel from "@components/molecules/FloatingTOCPanel.astro";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
-import { resolveDeviceClasses } from "@utils/fab-responsive";
+import { resolveDeviceClasses, supportsMobileFab } from "@utils/fab-responsive";
 import { isWidgetVisibleOnPage } from "@utils/sidebar-page";
 import type { MarkdownHeading } from "astro";
 /**
@@ -45,6 +45,7 @@ const isHomeItemVisible = homeItem
 
 <aside
 	id="floating-controls"
+	popover="auto"
 	aria-label={i18n(I18nKey.more)}
 	class:list={[
 		"m3-floating-controls-container",
@@ -57,6 +58,7 @@ const isHomeItemVisible = homeItem
 	{tocItem && (
 		<div
 			data-fab-slot
+			data-fab-mobile={supportsMobileFab(tocItem.devices) ? "" : undefined}
 			class:list={[
 				"relative",
 				resolveDeviceClasses(tocItem.devices),
@@ -137,8 +139,14 @@ const isHomeItemVisible = homeItem
 <style lang="stylus">
 .m3-floating-controls-container
 	position: fixed
+	inset: auto
 	right: var(--fab-inline-offset)
 	bottom: var(--fab-bottom)
+	margin: 0
+	padding: 0
+	border: 0
+	background: transparent
+	overflow: visible
 	z-index: 45
 	display: flex
 	flex-direction: column
@@ -155,6 +163,32 @@ const isHomeItemVisible = homeItem
 	&--start
 		right: auto
 		left: var(--fab-inline-offset)
+
+@media (max-width: 767.98px)
+	:global(body:has(#swup-container[data-current-page="post"])) .m3-floating-controls-container
+		display: none
+
+		&:popover-open
+			display: flex
+			top: calc(4rem + var(--m3e-space-2))
+			right: var(--m3e-space-3)
+			bottom: auto
+			left: auto
+			flex-direction: row
+			align-items: center
+			padding: var(--m3e-space-2)
+			background: var(--surface-container-high)
+			border-radius: var(--shape-corner-xl)
+			box-shadow: var(--m3e-elevation-3)
+			pointer-events: auto
+
+		:global([data-fab-slot]:has(> #floating-toc-panel))
+			position: static
+
+		:global(#floating-toc-panel)
+			top: calc(100% + var(--m3e-space-2))
+			bottom: auto
+			transform-origin: top right
 
 @media (prefers-reduced-motion: reduce)
 	.m3-floating-controls-container

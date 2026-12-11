@@ -13,7 +13,8 @@ Shirone 作为偏二次元现代风格的 **M3E（Material 3 Expressive 2025）*
 
 1. **按设备精细化呈现（Per-Device Granular Targeting）**：
    - 桌面端（≥ 1024px）：侧边栏已有粘性目录（`SidebarTOC`），默认隐藏 FAB-TOC，避免视觉冗余与遮挡；
-   - 移动端（< 768px）与平板端（768px ~ 1023px）：侧边栏折叠隐藏，自动浮现 FAB-TOC，一键呼出 M3 风格目录卡片；
+   - 移动端（< 768px）：文章页的目录、评论、首页和回顶入口收进顶栏「更多」，阅读时默认收起；
+   - 平板端（768px ~ 1023px）：侧边栏折叠隐藏，使用悬浮目录呼出 M3 风格目录卡片；
    - 支持开发者在配置中针对每一个按钮单独配置生效设备矩阵（`devices?: ("mobile" | "tablet" | "desktop")[]`）。
 2. **零额外负担与 CSS-First SSR 直出（Zero Extra Burden & CSS-First Zero-Flicker）**：
    - 绝不依赖客户端 JS（如 `window.innerWidth`）进行首次显隐计算，彻底杜绝首屏闪烁（FOUC）与累计布局偏移（CLS = 0）；
@@ -130,7 +131,8 @@ resolveDeviceClasses(undefined)              => "flex"              // 全设备
 3. **滚动阈值监听**：
    - 返回顶部按钮实时监听滚动高度，超过视口横幅高度阈值（`data-banner-height`）后平滑淡入。
 4. **移动端内容优先**：
-   - 手机端向下滚动时收起整组 FAB，向上滚动、回到页面顶部或 Swup 导航完成时恢复；
+   - 手机文章页通过顶栏打开工具，下方快捷操作收进同一个原生弹出层，导航和锚点跳转后收起；
+   - 其他手机页面的悬浮操作在向下滚动时收起，向上滚动、回到页面顶部或 Swup 导航完成时恢复；
    - 同时监听 `VisualViewport` 高度变化，使浏览器地址栏折叠时即使没有明显的文档滚动增量也能收起；
    - 软键盘编辑和横竖屏宽度变化不会被误判为地址栏折叠。
 
@@ -143,7 +145,7 @@ resolveDeviceClasses(undefined)              => "flex"              // 全设备
 | 测试用例 | 验证要点 |
 |---|---|
 | **Desktop 测试** | 桌面视口（1280px）下 FAB-TOC 严格隐藏（`display: none`），BackToTop 滚动后正常浮现并支持回顶 |
-| **Mobile 测试** | 移动视口（375px）下 FAB-TOC 正常显示，点击呼出大纲卡片，ESC 键与点击外部收起，点击标题平滑定位 |
+| **Mobile 测试** | 移动视口（375px）下文章工具默认收起，从顶栏展开后支持目录、Esc 和标题跳转 |
 | **Mobile visibility** | 下滚收起、上滚和导航恢复；地址栏折叠通过 `VisualViewport` 高度变化触发，且不依赖滚动增量 |
 | **Tablet 测试** | 平板视口（820px）下 FAB-TOC 正确呈现 |
 | **A11y 测试** | 亮暗主题全页面无障碍扫描（`tests/site/a11y.spec.ts`）0 违规 |
